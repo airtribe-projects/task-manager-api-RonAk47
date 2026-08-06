@@ -1,17 +1,18 @@
+require('dotenv').config();
 const express = require('express');
 const app = express();
-const port = 3000;
+const taskRoutes = require('./routes/task.route');
+const { errorResponse } = require('./utils/response.util');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/tasks', taskRoutes);
 
-app.listen(port, (err) => {
-    if (err) {
-        return console.log('Something bad happened', err);
-    }
-    console.log(`Server is listening on ${port}`);
+app.use((req, res) => {
+    return errorResponse(res, 404, 'Route not found.');
 });
 
-
+const { errorHandler } = require('./middlewares/errorHandler.middleware');
+app.use(errorHandler);
 
 module.exports = app;
