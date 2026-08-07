@@ -41,55 +41,53 @@ A lightweight Express-based task manager API using in-memory task storage backed
 
 ## API Endpoints
 
+Base URL: `http://localhost:3000`
+
 ### `GET /tasks`
 
-Retrieve all tasks.
+List tasks. Optional query: `completed=true|false`, `sort=createdAt`.
 
-Query parameters:
-
-- `completed` (optional): `true` or `false` to filter by completion status.
-- `sort` (optional): `createdAt` to sort tasks by creation date.
+```bash
+curl "http://localhost:3000/tasks?completed=false&sort=createdAt"
+```
 
 ### `GET /tasks/priority/:level`
 
-Retrieve tasks filtered by priority level.
+Filter by priority (`low` | `medium` | `high`).
 
-Supported levels:
-
-- `low`
-- `medium`
-- `high`
+```bash
+curl http://localhost:3000/tasks/priority/high
+```
 
 ### `GET /tasks/:id`
 
-Retrieve a single task by ID.
+```bash
+curl http://localhost:3000/tasks/1
+```
 
 ### `POST /tasks`
 
-Create a new task.
+Create a task. Body: `title`, `description`, `completed`; `priority` optional (defaults to `medium`).
 
-Required JSON body:
-
-```json
-{
-    "title": "Task title",
-    "description": "Task description",
-    "completed": false,
-    "priority": "medium"
-}
+```bash
+curl -X POST http://localhost:3000/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"New Task","description":"Details","completed":false,"priority":"high"}'
 ```
-
-`priority` is optional and defaults to `medium` if omitted.
 
 ### `PUT /tasks/:id`
 
-Update an existing task by ID.
-
-Required JSON body same as POST, with optional `priority` updates.
+```bash
+curl -X PUT http://localhost:3000/tasks/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Updated","description":"Updated details","completed":true,"priority":"low"}'
+```
 
 ### `DELETE /tasks/:id`
 
-Delete a task by ID.
+```bash
+curl -X DELETE http://localhost:3000/tasks/1
+```
 
 ## Response Format
 
@@ -97,12 +95,13 @@ Successful responses return the raw resource or collection. Error responses use 
 
 ## Testing
 
-Run the test suite with:
+Automated tests:
 
 ```bash
 npm test
 ```
 
+Or use the curl examples above after starting the server.
 ## Project Structure
 
 - `app.js` – Express application and middleware wiring
