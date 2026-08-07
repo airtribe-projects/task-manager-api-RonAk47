@@ -6,9 +6,20 @@ const getTasks = (req, res) => {
     try {
         const tasks =
             req.completedFilter === undefined
-                ? taskModel.getAll()
-                : taskModel.filterByCompleted(req.completedFilter);
+                ? taskModel.getAll({ sortByCreatedAt: req.sortByCreatedAt })
+                : taskModel.filterByCompleted(req.completedFilter, {
+                      sortByCreatedAt: req.sortByCreatedAt
+                  });
 
+        return successResponse(res, tasks, 'Tasks retrieved successfully');
+    } catch (err) {
+        throw err;
+    }
+};
+
+const getTasksByPriority = (req, res) => {
+    try {
+        const tasks = taskModel.filterByPriority(req.priorityLevel);
         return successResponse(res, tasks, 'Tasks retrieved successfully');
     } catch (err) {
         throw err;
@@ -65,6 +76,7 @@ const deleteTask = (req, res) => {
 
 module.exports = {
     getTasks,
+    getTasksByPriority,
     getTaskById,
     createTask,
     updateTask,
