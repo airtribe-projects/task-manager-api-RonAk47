@@ -1,12 +1,12 @@
 # Task Manager API
 
-A lightweight Express-based task manager API using in-memory task storage backed by `task.json`.
+A lightweight Express-based task manager API using in-memory task storage, seeded from `task.json`.
 
 ## Features
 
 - RESTful task CRUD endpoints
 - Optional filtering by completion status with `completed=true|false`
-- Optional creation-date sorting with `sort=createdAt`
+- Optional creation-date sorting with `sort=createdAt` and `order=asc|desc` (default `desc`)
 - Priority support for tasks (`low`, `medium`, `high`)
 - Priority-based retrieval via `GET /tasks/priority/:level`
 - Input validation for task payloads, query parameters, task IDs, and priority levels
@@ -45,10 +45,10 @@ Base URL: `http://localhost:3000`
 
 ### `GET /tasks`
 
-List tasks. Optional query: `completed=true|false`, `sort=createdAt`.
+List tasks. Optional query: `completed=true|false`, `sort=createdAt`, `order=asc|desc` (default `desc`).
 
 ```bash
-curl "http://localhost:3000/tasks?completed=false&sort=createdAt"
+curl "http://localhost:3000/tasks?completed=false&sort=createdAt&order=desc"
 ```
 
 ### `GET /tasks/priority/:level`
@@ -114,10 +114,10 @@ Or use the curl examples above after starting the server.
 - `utils/task.constants.js` – Shared priority constants and normalization logic
 - `validators/task.validator.js` – Shared validation helpers
 - `test/server.test.js` – API integration tests
-- `task.json` – Seed task data
+- `task.json` – Initial seed data (loaded once into memory)
 
 ## Notes
 
 - This API uses in-memory persistence and is intended for learning or demo purposes.
-- The task list is seeded from `task.json` and changes are not persisted across restarts.
+- `task.json` is used only to seed the in-memory store at startup; runtime create/update/delete changes are not written back to the file.
 - Priority values are normalized to `low`, `medium`, or `high` when creating or updating tasks.

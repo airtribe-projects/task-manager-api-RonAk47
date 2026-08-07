@@ -1,10 +1,13 @@
 const {
     isValidCompletedQuery,
-    isValidSortQuery
+    isValidSortQuery,
+    isValidSortOrder,
+    parseCompletedQuery,
+    parseSortOrder
 } = require('../validators/task.validator');
 
 function validateTaskQuery(req, res, next) {
-    const { completed, sort } = req.query;
+    const { completed, sort, order } = req.query;
 
     if (completed !== undefined && !isValidCompletedQuery(completed)) {
         return res
@@ -18,10 +21,28 @@ function validateTaskQuery(req, res, next) {
             .json({ message: 'Sort query must be createdAt' });
     }
 
-    if (completed !== undefined) {
-        req.completedFilter = completed === 'true';
+    if (order !== undefined && !isValidSortOrder(order)) {
+        return res
+            .status(400)
+            .json({ message: 'Order query must be asc or desc' });
     }
-    req.sortByCreatedAt = sort === 'createdAt';
+
+    if (order !== undefined && sort === undefined) {
+        return res.status(400).json({
+            message: 'Order requires sort=createdAt'
+        });
+    }
+
+    // Normalize accepted values so the controller can do simple comparisons.
+    if (completed !== undefined) {
+        req.query.completed = String(parseCompletedQuery(completed));
+    }
+
+    if (sort !== undefined) {
+        req.query.sort = 'createdAt';
+        req.query.order = parseSortOrder(order);
+    }
+
     next();
 }
 

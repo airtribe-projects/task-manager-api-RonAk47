@@ -1,6 +1,7 @@
 const PRIORITY_LEVELS = ['low', 'medium', 'high'];
 const DEFAULT_PRIORITY = 'medium';
 
+// Lowercases valid priorities only; returns null for unsupported values (400 upstream).
 function normalizePriority(priority) {
     if (
         typeof priority === 'string' &&
@@ -9,7 +10,7 @@ function normalizePriority(priority) {
         return priority.toLowerCase();
     }
 
-    return DEFAULT_PRIORITY;
+    return null;
 }
 
 module.exports = {

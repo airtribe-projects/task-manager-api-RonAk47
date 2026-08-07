@@ -1,77 +1,79 @@
 const taskModel = require('../models/task.model');
 const ApiError = require('../errors/ApiError');
 const { successResponse } = require('../utils/response.util');
+const parseTaskId = require('../utils/helpers.util');
 
 const getTasks = (req, res) => {
-    try {
-        const tasks =
-            req.completedFilter === undefined
-                ? taskModel.getAll({ sortByCreatedAt: req.sortByCreatedAt })
-                : taskModel.filterByCompleted(req.completedFilter, {
-                      sortByCreatedAt: req.sortByCreatedAt
-                  });
+    const { completed, sort, order } = req.query;
+    const options = {};
 
-        return successResponse(res, tasks, 'Tasks retrieved successfully');
-    } catch (err) {
-        throw err;
+    if (sort === 'createdAt') {
+        options.sortByCreatedAt = true;
+        options.sortOrder = order === 'asc' ? 'asc' : 'desc';
     }
+
+    if (completed !== undefined) {
+        options.completed = completed === 'true';
+    }
+
+    const tasks =
+        options.completed === undefined
+            ? taskModel.getAll(options)
+            : taskModel.filterByCompleted(options.completed, options);
+
+    return successResponse(res, tasks, 'Tasks retrieved successfully');
 };
 
 const getTasksByPriority = (req, res) => {
-    try {
-        const tasks = taskModel.filterByPriority(req.priorityLevel);
-        return successResponse(res, tasks, 'Tasks retrieved successfully');
-    } catch (err) {
-        throw err;
-    }
+    const tasks = taskModel.filterByPriority(req.params.level);
+    return successResponse(res, tasks, 'Tasks retrieved successfully');
 };
 
 const getTaskById = (req, res) => {
-    try {
-        const task = taskModel.getById(req.taskId);
-        if (!task) {
-            throw new ApiError(404, 'Task not found.');
-        }
-
-        return successResponse(res, task, 'Task retrieved successfully');
-    } catch (err) {
-        throw err;
+    const id = parseTaskId(req.params.id);
+    if (id === null) {
+        throw new ApiError(400, 'Invalid task id.');
     }
+
+    const task = taskModel.getById(id);
+    if (!task) {
+        throw new ApiError(404, 'Task not found.');
+    }
+
+    return successResponse(res, task, 'Task retrieved successfully');
 };
 
 const createTask = (req, res) => {
-    try {
-        const newTask = taskModel.createTask(req.body);
-        return successResponse(res, newTask, 'Task created successfully', 201);
-    } catch (err) {
-        throw err;
-    }
+    const newTask = taskModel.createTask(req.body);
+    return successResponse(res, newTask, 'Task created successfully', 201);
 };
 
 const updateTask = (req, res) => {
-    try {
-        const updatedTask = taskModel.updateTask(req.taskId, req.body);
-        if (!updatedTask) {
-            throw new ApiError(404, 'Task not found.');
-        }
-
-        return successResponse(res, updatedTask, 'Task updated successfully');
-    } catch (err) {
-        throw err;
+    const id = parseTaskId(req.params.id);
+    if (id === null) {
+        throw new ApiError(400, 'Invalid task id.');
     }
+
+    const updatedTask = taskModel.updateTask(id, req.body);
+    if (!updatedTask) {
+        throw new ApiError(404, 'Task not found.');
+    }
+
+    return successResponse(res, updatedTask, 'Task updated successfully');
 };
 
 const deleteTask = (req, res) => {
-    try {
-        const deletedTask = taskModel.deleteTask(req.taskId);
-        if (!deletedTask) {
-            throw new ApiError(404, 'Task not found.');
-        }
-
-        return successResponse(res, deletedTask, 'Task deleted successfully');
-    } catch (err) {
-        throw err;
+    const id = parseTaskId(req.params.id);
+    if (id === null) {
+        throw new ApiError(400, 'Invalid task id.');
     }
+
+    const deletedTask = taskModel.deleteTask(id);
+    if (!deletedTask) {
+        throw new ApiError(404, 'Task not found.');
+    }
+
+    return successResponse(res, deletedTask, 'Task deleted successfully');
 };
 
 module.exports = {
